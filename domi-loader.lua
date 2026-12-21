@@ -501,13 +501,13 @@ function DomiLoader.Create(options)
             if fillGlow then fillGlow.Color = COLORS.Success end
             pulseRingStroke.Transparency = 1
             fillGradient.Offset = Vector2.new(0, 0)
-            if onComplete then onComplete() end
 
             task.wait(0.12)
             if self.Destroyed then return end
             tween(cardScale, 0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In, { Scale = 0.95 })
             fadeAll(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In, false)
             task.wait(0.16)
+            if onComplete then onComplete() end
             self:Destroy()
         end)
     end
