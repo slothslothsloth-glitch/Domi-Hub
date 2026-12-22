@@ -38,8 +38,75 @@ local COLORS = {
     StopText = rgb(246, 196, 208),
 }
 
+local DEFAULT_LOCALES_URL = "https://raw.githubusercontent.com/slothslothsloth-glitch/Domi-Hub/main"
+local DEFAULT_LANGUAGES = {
+    { code = "en", name = "English" },
+    { code = "zh-CN", name = "简体中文" },
+}
+
 local function getEnv()
     return type(getgenv) == "function" and getgenv() or _G
+end
+
+local function loadLocale(env, baseUrl)
+    local http = game:GetService("HttpService")
+    local resolvedBase = env.__DOMI_LOCALES_URL__ or baseUrl or DEFAULT_LOCALES_URL
+    local lang = "en"
+    if type(isfile) == "function" and type(readfile) == "function" and isfile("DomiHub/Interface.json") then
+        local ok, doc = pcall(http.JSONDecode, http, readfile("DomiHub/Interface.json"))
+        if ok and type(doc) == "table" and type(doc.Interface) == "table" and type(doc.Interface.Language) == "string" then
+            lang = doc.Interface.Language
+        end
+    end
+    local strings = {}
+    if lang ~= "en" then
+        local cachePath = "DomiHub/locales/" .. lang .. ".json"
+        if type(isfile) == "function" and type(readfile) == "function" and isfile(cachePath) then
+            local ok, cached = pcall(http.JSONDecode, http, readfile(cachePath))
+            if ok and type(cached) == "table" then strings = cached end
+        end
+        local okFetch, body = pcall(game.HttpGet, game, resolvedBase .. "/" .. lang .. ".json")
+        if okFetch and type(body) == "string" and body ~= "" then
+            local okDec, decoded = pcall(http.JSONDecode, http, body)
+            if okDec and type(decoded) == "table" then
+                strings = decoded
+                if type(writefile) == "function" then
+                    if type(makefolder) == "function" then
+                        if type(isfolder) ~= "function" or not isfolder("DomiHub") then makefolder("DomiHub") end
+                        if type(isfolder) ~= "function" or not isfolder("DomiHub/locales") then makefolder("DomiHub/locales") end
+                    end
+                    pcall(writefile, cachePath, body)
+                end
+            end
+        end
+    end
+    local languages = DEFAULT_LANGUAGES
+    local manifestCache = "DomiHub/locales/manifest.json"
+    if type(isfile) == "function" and type(readfile) == "function" and isfile(manifestCache) then
+        local ok, cachedMan = pcall(http.JSONDecode, http, readfile(manifestCache))
+        if ok and type(cachedMan) == "table" and type(cachedMan.languages) == "table" and #cachedMan.languages > 0 then
+            languages = cachedMan.languages
+        end
+    end
+    local okMan, manBody = pcall(game.HttpGet, game, resolvedBase .. "/manifest.json")
+    if okMan and type(manBody) == "string" and manBody ~= "" then
+        local okDec, man = pcall(http.JSONDecode, http, manBody)
+        if okDec and type(man) == "table" and type(man.languages) == "table" and #man.languages > 0 then
+            languages = man.languages
+            if type(writefile) == "function" then
+                if type(makefolder) == "function" then
+                    if type(isfolder) ~= "function" or not isfolder("DomiHub") then makefolder("DomiHub") end
+                    if type(isfolder) ~= "function" or not isfolder("DomiHub/locales") then makefolder("DomiHub/locales") end
+                end
+                pcall(writefile, manifestCache, manBody)
+            end
+        end
+    end
+    local locale = { Code = lang, Strings = strings, Languages = languages, BaseUrl = resolvedBase }
+    env.__DOMI_LOCALE__ = locale
+    return function(text)
+        return strings[text] or text
+    end
 end
 
 local function isValidUiLib(v)
@@ -97,6 +164,7 @@ end
 function DomiLoader.Create(options)
     options = options or {}
     local env = getEnv()
+    local t = loadLocale(env, options.LocalesUrl)
     local tweenService = game:GetService("TweenService")
     local runService = game:GetService("RunService")
 
@@ -229,7 +297,7 @@ function DomiLoader.Create(options)
         Size = UDim2.new(1, -46, 1, 0),
         BackgroundTransparency = 1,
         Font = Enum.Font.Gotham,
-        Text = options.InitialStatus or "Initializing...",
+        Text = t(options.InitialStatus or "Initializing..."),
         TextColor3 = COLORS.Quiet,
         TextSize = 12,
         TextTransparency = 1,
@@ -289,7 +357,7 @@ function DomiLoader.Create(options)
         Size = UDim2.new(1, -40, 0, 14),
         BackgroundTransparency = 1,
         Font = Enum.Font.Gotham,
-        Text = WAIT_HINTS[1][2],
+        Text = t(WAIT_HINTS[1][2]),
         TextColor3 = COLORS.Hint,
         TextSize = 10,
         TextTransparency = 1,
@@ -306,7 +374,7 @@ function DomiLoader.Create(options)
         BorderSizePixel = 0,
         AutoButtonColor = false,
         Font = Enum.Font.GothamMedium,
-        Text = "Dismiss",
+        Text = t("Dismiss"),
         TextColor3 = COLORS.StopText,
         TextSize = 11,
         Visible = false,
@@ -413,10 +481,10 @@ function DomiLoader.Create(options)
         pulseRingStroke.Transparency = 0.48 + 0.52 * cycle
         fillGradient.Offset = Vector2.new(((elapsed * 0.85) % 2) - 1, 0)
 
-        local nextHint = WAIT_HINTS[1][2]
+        local nextHint = t(WAIT_HINTS[1][2])
         for i = #WAIT_HINTS, 1, -1 do
             if elapsed >= WAIT_HINTS[i][1] then
-                nextHint = WAIT_HINTS[i][2]
+                nextHint = t(WAIT_HINTS[i][2])
                 break
             end
         end
@@ -461,10 +529,13 @@ function DomiLoader.Create(options)
             setVisualProgress(numeric, 0.26)
             nextCreepAt = os.clock() + 0.55 + math.random() * 0.55
         end
-        if statusText and statusText ~= "" and statusText ~= statusLabel.Text then
-            statusLabel.Text = statusText
-            statusLabel.TextTransparency = 0.45
-            tween(statusLabel, 0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { TextTransparency = 0 })
+        if statusText and statusText ~= "" then
+            local translated = t(statusText)
+            if translated ~= statusLabel.Text then
+                statusLabel.Text = translated
+                statusLabel.TextTransparency = 0.45
+                tween(statusLabel, 0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { TextTransparency = 0 })
+            end
         end
     end
 
@@ -493,7 +564,7 @@ function DomiLoader.Create(options)
             stopAnim()
             percentLabel.Text = "100%"
             percentLabel.TextColor3 = COLORS.Success
-            statusLabel.Text = (statusText and statusText ~= "") and statusText or "Ready"
+            statusLabel.Text = t((statusText and statusText ~= "") and statusText or "Ready")
             statusLabel.TextTransparency = 0
             tween(hintLabel, 0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { TextTransparency = 1 })
             statusDot.BackgroundColor3 = COLORS.Success
