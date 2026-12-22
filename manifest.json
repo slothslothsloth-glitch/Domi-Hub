@@ -1,0 +1,12 @@
+{
+  "languages": [
+    {
+      "code": "en",
+      "name": "English"
+    },
+    {
+      "code": "zh-CN",
+      "name": "简体中文"
+    }
+  ]
+}
