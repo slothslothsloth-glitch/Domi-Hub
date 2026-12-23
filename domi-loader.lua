@@ -5,7 +5,7 @@ local DomiLoader = {}
 
 local GUI_NAME = "DomiHubLoader"
 local HUB_GUI_NAME = "DomiHubFarm"
-local CARD_W, CARD_H, CARD_ERR_H = 304, 112, 144
+local CARD_W, CARD_H, CARD_ERR_H = 304, 112, 160
 
 local WAIT_HINTS = {
     { 0, "Please wait, this may take a moment..." },
@@ -48,65 +48,123 @@ local function getEnv()
     return type(getgenv) == "function" and getgenv() or _G
 end
 
-local function loadLocale(env, baseUrl)
+local function safeIsFile(path)
+    if type(isfile) ~= "function" then return false end
+    local ok, exists = pcall(isfile, path)
+    return ok and exists == true
+end
+
+local function safeReadFile(path)
+    if type(readfile) ~= "function" then return nil end
+    local ok, content = pcall(readfile, path)
+    return ok and type(content) == "string" and content or nil
+end
+
+local function safeEnsureFolder(path)
+    if type(makefolder) ~= "function" then return end
+    local exists = false
+    if type(isfolder) == "function" then
+        local ok, res = pcall(isfolder, path)
+        exists = ok and res == true
+    end
+    if not exists then
+        pcall(makefolder, path)
+    end
+end
+
+local function safeWriteFile(path, content)
+    if type(writefile) ~= "function" then return end
+    safeEnsureFolder("DomiHub")
+    safeEnsureFolder("DomiHub/locales")
+    pcall(writefile, path, content)
+end
+
+local function utf8Truncate(text, maxChars)
+    if type(utf8) == "table" and type(utf8.len) == "function" and type(utf8.offset) == "function" then
+        local len = utf8.len(text)
+        if len and len > maxChars then
+            local cutoff = utf8.offset(text, maxChars + 1)
+            if cutoff then
+                return text:sub(1, cutoff - 1) .. "..."
+            end
+        elseif len then
+            return text
+        end
+    end
+    return #text > maxChars and (text:sub(1, math.max(1, maxChars - 3)) .. "...") or text
+end
+
+local function readCachedLocale(env, baseUrl)
     local http = game:GetService("HttpService")
     local resolvedBase = env.__DOMI_LOCALES_URL__ or baseUrl or DEFAULT_LOCALES_URL
     local lang = "en"
-    if type(isfile) == "function" and type(readfile) == "function" and isfile("DomiHub/Interface.json") then
-        local ok, doc = pcall(http.JSONDecode, http, readfile("DomiHub/Interface.json"))
-        if ok and type(doc) == "table" and type(doc.Interface) == "table" and type(doc.Interface.Language) == "string" then
-            lang = doc.Interface.Language
+    if safeIsFile("DomiHub/Interface.json") then
+        local raw = safeReadFile("DomiHub/Interface.json")
+        if raw then
+            local ok, doc = pcall(http.JSONDecode, http, raw)
+            if ok and type(doc) == "table" and type(doc.Interface) == "table" and type(doc.Interface.Language) == "string" then
+                lang = doc.Interface.Language
+            end
         end
     end
     local strings = {}
     if lang ~= "en" then
         local cachePath = "DomiHub/locales/" .. lang .. ".json"
-        if type(isfile) == "function" and type(readfile) == "function" and isfile(cachePath) then
-            local ok, cached = pcall(http.JSONDecode, http, readfile(cachePath))
-            if ok and type(cached) == "table" then strings = cached end
-        end
-        local okFetch, body = pcall(game.HttpGet, game, resolvedBase .. "/" .. lang .. ".json")
-        if okFetch and type(body) == "string" and body ~= "" then
-            local okDec, decoded = pcall(http.JSONDecode, http, body)
-            if okDec and type(decoded) == "table" then
-                strings = decoded
-                if type(writefile) == "function" then
-                    if type(makefolder) == "function" then
-                        if type(isfolder) ~= "function" or not isfolder("DomiHub") then makefolder("DomiHub") end
-                        if type(isfolder) ~= "function" or not isfolder("DomiHub/locales") then makefolder("DomiHub/locales") end
-                    end
-                    pcall(writefile, cachePath, body)
-                end
+        if safeIsFile(cachePath) then
+            local raw = safeReadFile(cachePath)
+            if raw then
+                local ok, cached = pcall(http.JSONDecode, http, raw)
+                if ok and type(cached) == "table" then strings = cached end
             end
         end
     end
     local languages = DEFAULT_LANGUAGES
     local manifestCache = "DomiHub/locales/manifest.json"
-    if type(isfile) == "function" and type(readfile) == "function" and isfile(manifestCache) then
-        local ok, cachedMan = pcall(http.JSONDecode, http, readfile(manifestCache))
-        if ok and type(cachedMan) == "table" and type(cachedMan.languages) == "table" and #cachedMan.languages > 0 then
-            languages = cachedMan.languages
-        end
-    end
-    local okMan, manBody = pcall(game.HttpGet, game, resolvedBase .. "/manifest.json")
-    if okMan and type(manBody) == "string" and manBody ~= "" then
-        local okDec, man = pcall(http.JSONDecode, http, manBody)
-        if okDec and type(man) == "table" and type(man.languages) == "table" and #man.languages > 0 then
-            languages = man.languages
-            if type(writefile) == "function" then
-                if type(makefolder) == "function" then
-                    if type(isfolder) ~= "function" or not isfolder("DomiHub") then makefolder("DomiHub") end
-                    if type(isfolder) ~= "function" or not isfolder("DomiHub/locales") then makefolder("DomiHub/locales") end
-                end
-                pcall(writefile, manifestCache, manBody)
+    if safeIsFile(manifestCache) then
+        local raw = safeReadFile(manifestCache)
+        if raw then
+            local ok, cachedMan = pcall(http.JSONDecode, http, raw)
+            if ok and type(cachedMan) == "table" and type(cachedMan.languages) == "table" and #cachedMan.languages > 0 then
+                languages = cachedMan.languages
             end
         end
     end
     local locale = { Code = lang, Strings = strings, Languages = languages, BaseUrl = resolvedBase }
     env.__DOMI_LOCALE__ = locale
-    return function(text)
-        return strings[text] or text
+    local function translate(text)
+        return locale.Strings[text] or text
     end
+    return translate, locale
+end
+
+local function refreshLocaleAsync(env, locale, onUpdated)
+    if type(game.HttpGet) ~= "function" or type(task) ~= "table" or type(task.spawn) ~= "function" then
+        return
+    end
+    local http = game:GetService("HttpService")
+    local resolvedBase = locale.BaseUrl
+    local lang = locale.Code
+    task.spawn(function()
+        if lang ~= "en" then
+            local okFetch, body = pcall(game.HttpGet, game, resolvedBase .. "/" .. lang .. ".json")
+            if okFetch and type(body) == "string" and body ~= "" then
+                local okDec, decoded = pcall(http.JSONDecode, http, body)
+                if okDec and type(decoded) == "table" then
+                    locale.Strings = decoded
+                    safeWriteFile("DomiHub/locales/" .. lang .. ".json", body)
+                    if onUpdated then onUpdated() end
+                end
+            end
+        end
+        local okMan, manBody = pcall(game.HttpGet, game, resolvedBase .. "/manifest.json")
+        if okMan and type(manBody) == "string" and manBody ~= "" then
+            local okDec, man = pcall(http.JSONDecode, http, manBody)
+            if okDec and type(man) == "table" and type(man.languages) == "table" and #man.languages > 0 then
+                locale.Languages = man.languages
+                safeWriteFile("DomiHub/locales/manifest.json", manBody)
+            end
+        end
+    end)
 end
 
 local function isValidUiLib(v)
@@ -164,7 +222,8 @@ end
 function DomiLoader.Create(options)
     options = options or {}
     local env = getEnv()
-    local t = loadLocale(env, options.LocalesUrl)
+    local t, locale = readCachedLocale(env, options.LocalesUrl)
+    local currentRawStatus = options.InitialStatus or "Initializing..."
     local tweenService = game:GetService("TweenService")
     local runService = game:GetService("RunService")
 
@@ -432,9 +491,9 @@ function DomiLoader.Create(options)
     local animConn
 
     local function tween(inst, duration, style, dir, goals)
-        local t = tweenService:Create(inst, TweenInfo.new(duration, style, dir), goals)
-        t:Play()
-        return t
+        local anim = tweenService:Create(inst, TweenInfo.new(duration, style, dir), goals)
+        anim:Play()
+        return anim
     end
 
     local function setVisualProgress(target, duration)
@@ -457,6 +516,10 @@ function DomiLoader.Create(options)
         if animConn then
             animConn:Disconnect()
             animConn = nil
+        end
+        if handle._TimeoutThread and type(task) == "table" and type(task.cancel) == "function" then
+            pcall(task.cancel, handle._TimeoutThread)
+            handle._TimeoutThread = nil
         end
     end
 
@@ -530,6 +593,7 @@ function DomiLoader.Create(options)
             nextCreepAt = os.clock() + 0.55 + math.random() * 0.55
         end
         if statusText and statusText ~= "" then
+            currentRawStatus = statusText
             local translated = t(statusText)
             if translated ~= statusLabel.Text then
                 statusLabel.Text = translated
@@ -604,8 +668,17 @@ function DomiLoader.Create(options)
         statusLabel.TextColor3 = COLORS.StopText
         statusLabel.TextTransparency = 0
         hintLabel.Visible = false
-        local clean = tostring(message or "Failed to load DomiHub"):gsub("[\r\n]+", " ")
-        statusLabel.Text = #clean > 72 and (clean:sub(1, 69) .. "...") or clean
+        local rawMessage = tostring(message or "Failed to load DomiHub")
+        pcall(warn, "[DomiLoader] " .. rawMessage)
+        local clean = rawMessage:gsub("[\r\n]+", " ")
+        statusLabel.Parent = card
+        statusLabel.Position = UDim2.fromOffset(20, 46)
+        statusLabel.Size = UDim2.new(1, -40, 0, 56)
+        statusLabel.TextWrapped = true
+        statusLabel.TextYAlignment = Enum.TextYAlignment.Top
+        statusLabel.Text = utf8Truncate(clean, 160)
+        track.Position = UDim2.fromOffset(20, 108)
+        dismissButton.Text = t("Dismiss")
         dismissButton.Visible = true
         tween(card, 0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, {
             Size = UDim2.fromOffset(CARD_W, CARD_ERR_H),
@@ -617,6 +690,11 @@ function DomiLoader.Create(options)
     end)
 
     env.__DOMI_LOADER__ = handle
+    refreshLocaleAsync(env, locale, function()
+        if handle.Destroyed or handle.Finished or handle.Failed then return end
+        statusLabel.Text = t(currentRawStatus)
+        dismissButton.Text = t("Dismiss")
+    end)
     return handle
 end
 
@@ -626,9 +704,19 @@ function DomiLoader.Run(hubUrl, options)
     local resolvedUrl = env.__DOMI_HUB_URL__ or hubUrl
     local resolvedUiUrl = env.__DOMI_UI_URL__ or options.UiUrl
     local loader = DomiLoader.Create(options)
+    local timeoutSeconds = options.TimeoutSeconds or 45
+    local timeoutDeadline = os.clock() + timeoutSeconds
+    if type(task) == "table" and type(task.delay) == "function" then
+        local timeoutThread = task.delay(timeoutSeconds, function()
+            if not loader.Finished and not loader.Failed and not loader.Destroyed then
+                loader:Fail("Timed out waiting for DomiHub")
+            end
+        end)
+        loader._TimeoutThread = timeoutThread
+    end
 
     local function cancelled()
-        return loader.Destroyed and not loader.Finished
+        return (loader.Destroyed or loader.Failed) and not loader.Finished
     end
 
     local function fetchChunk(url, label, fetchPct, loadPct, loadMsg)
@@ -717,8 +805,7 @@ function DomiLoader.Run(hubUrl, options)
             loader:Finish("Ready")
         else
             task.spawn(function()
-                local deadline = os.clock() + (options.TimeoutSeconds or 45)
-                while not loader.Finished and not loader.Failed and not loader.Destroyed and os.clock() < deadline do
+                while not loader.Finished and not loader.Failed and not loader.Destroyed and os.clock() < timeoutDeadline do
                     if not loader.HubReported and hasFreshHubGui() then
                         loader:Finish("Ready")
                         return
