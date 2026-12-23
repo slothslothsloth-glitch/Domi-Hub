@@ -79,6 +79,20 @@ local function safeWriteFile(path, content)
     pcall(writefile, path, content)
 end
 
+local function safeWriteCacheFile(path, content)
+    if type(writefile) ~= "function" or type(content) ~= "string" or content == "" then return end
+    safeEnsureFolder("DomiHub")
+    pcall(writefile, path, content)
+end
+
+local function urlCachePath(url)
+    local h = 5381
+    for i = 1, #url do
+        h = (h * 33 + string.byte(url, i)) % 4294967296
+    end
+    return string.format("DomiHub/domi-ui-%08x.cache.lua", h)
+end
+
 local function utf8Truncate(text, maxChars)
     if type(utf8) == "table" and type(utf8.len) == "function" and type(utf8.offset) == "function" then
         local len = utf8.len(text)
@@ -129,22 +143,23 @@ local function readCachedLocale(env, baseUrl)
             end
         end
     end
+    local hasCachedLocale = (lang == "en") or (next(strings) ~= nil)
     local locale = { Code = lang, Strings = strings, Languages = languages, BaseUrl = resolvedBase }
     env.__DOMI_LOCALE__ = locale
     local function translate(text)
         return locale.Strings[text] or text
     end
-    return translate, locale
+    return translate, locale, hasCachedLocale
 end
 
-local function refreshLocaleAsync(env, locale, onUpdated)
-    if type(game.HttpGet) ~= "function" or type(task) ~= "table" or type(task.spawn) ~= "function" then
+local function refreshLocaleAsync(env, locale, onUpdated, deferSecs)
+    if type(game.HttpGet) ~= "function" or type(task) ~= "table" then
         return
     end
     local http = game:GetService("HttpService")
     local resolvedBase = locale.BaseUrl
     local lang = locale.Code
-    task.spawn(function()
+    local function run()
         if lang ~= "en" then
             local okFetch, body = pcall(game.HttpGet, game, resolvedBase .. "/" .. lang .. ".json")
             if okFetch and type(body) == "string" and body ~= "" then
@@ -164,7 +179,12 @@ local function refreshLocaleAsync(env, locale, onUpdated)
                 safeWriteFile("DomiHub/locales/manifest.json", manBody)
             end
         end
-    end)
+    end
+    if deferSecs and deferSecs > 0 and type(task.delay) == "function" then
+        task.delay(deferSecs, run)
+    elseif type(task.spawn) == "function" then
+        task.spawn(run)
+    end
 end
 
 local function isValidUiLib(v)
@@ -222,7 +242,7 @@ end
 function DomiLoader.Create(options)
     options = options or {}
     local env = getEnv()
-    local t, locale = readCachedLocale(env, options.LocalesUrl)
+    local t, locale, hasCachedLocale = readCachedLocale(env, options.LocalesUrl)
     local currentRawStatus = options.InitialStatus or "Initializing..."
     local tweenService = game:GetService("TweenService")
     local runService = game:GetService("RunService")
@@ -604,9 +624,10 @@ function DomiLoader.Create(options)
     end
 
     function handle:Finish(statusText, onComplete)
-        if self.Destroyed or self.Finished or self.Failed then return end
+        if self.Destroyed or self.Finished or self.Failed then return false end
         self.Finished = true
         self.Progress = 100
+        if onComplete then onComplete() end
         local startVal = displayProgress
         local rampDur = startVal < 98 and math.clamp((100 - startVal) / 360, 0.09, 0.16) or 0.08
         tween(fill, rampDur, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, {
@@ -642,9 +663,9 @@ function DomiLoader.Create(options)
             tween(cardScale, 0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In, { Scale = 0.95 })
             fadeAll(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In, false)
             task.wait(0.16)
-            if onComplete then onComplete() end
             self:Destroy()
         end)
+        return true
     end
 
     function handle:Fail(message)
@@ -669,7 +690,7 @@ function DomiLoader.Create(options)
         statusLabel.TextTransparency = 0
         hintLabel.Visible = false
         local rawMessage = tostring(message or "Failed to load DomiHub")
-        pcall(warn, "[DomiLoader] " .. rawMessage)
+        if warn then warn("[DomiLoader] " .. rawMessage) end
         local clean = rawMessage:gsub("[\r\n]+", " ")
         statusLabel.Parent = card
         statusLabel.Position = UDim2.fromOffset(20, 46)
@@ -694,7 +715,7 @@ function DomiLoader.Create(options)
         if handle.Destroyed or handle.Finished or handle.Failed then return end
         statusLabel.Text = t(currentRawStatus)
         dismissButton.Text = t("Dismiss")
-    end)
+    end, hasCachedLocale and 3 or 0)
     return handle
 end
 
@@ -719,14 +740,28 @@ function DomiLoader.Run(hubUrl, options)
         return (loader.Destroyed or loader.Failed) and not loader.Finished
     end
 
-    local function fetchChunk(url, label, fetchPct, loadPct, loadMsg)
-        loader:SetProgress(fetchPct, "Downloading " .. label .. "...", false)
-        local okFetch, source = pcall(game.HttpGet, game, url)
-        if cancelled() then return nil, false end
-        if not okFetch or type(source) ~= "string" or source == "" then
-            loader:Fail(label .. " download failed: " .. tostring(source))
-            return nil, false
+    if type(resolvedUrl) ~= "string" or resolvedUrl == "" then
+        loader:Fail("Hub URL is not configured")
+        return loader, false
+    end
+
+    local function spawnFetch(url)
+        local state = { Done = false }
+        local function doFetch()
+            local okFetch, source = pcall(game.HttpGet, game, url)
+            state.Ok = okFetch and type(source) == "string" and source ~= ""
+            state.Source = source
+            state.Done = true
         end
+        if type(task) == "table" and type(task.spawn) == "function" then
+            task.spawn(doFetch)
+        else
+            doFetch()
+        end
+        return state
+    end
+
+    local function compileSource(source, label, loadPct, loadMsg)
         loader:SetProgress(loadPct, loadMsg, false)
         local chunk, err = loadstring(source)
         if type(chunk) ~= "function" then
@@ -736,16 +771,51 @@ function DomiLoader.Run(hubUrl, options)
         return chunk, true
     end
 
-    if type(resolvedUrl) ~= "string" or resolvedUrl == "" then
-        loader:Fail("Hub URL is not configured")
-        return loader, false
+    local hasUi = type(resolvedUiUrl) == "string" and resolvedUiUrl ~= ""
+    local uiCachePath = hasUi and urlCachePath(resolvedUiUrl) or nil
+    local uiCachedChunk, uiCachedSource
+    if hasUi and safeIsFile(uiCachePath) then
+        local cached = safeReadFile(uiCachePath)
+        if cached and #cached > 32 then
+            local fn = loadstring(cached)
+            if type(fn) == "function" then
+                uiCachedChunk = fn
+                uiCachedSource = cached
+            end
+        end
     end
 
-    local hasUi = type(resolvedUiUrl) == "string" and resolvedUiUrl ~= ""
+    local uiFetchState
     if hasUi then
         env.__DOMI_UI_LIB__ = nil
-        local uiChunk, okUi = fetchChunk(resolvedUiUrl, "DomiUI", 12, 28, "Loading DomiUI...")
-        if not okUi then return loader, false end
+        if not uiCachedChunk then
+            loader:SetProgress(12, "Downloading DomiUI...", false)
+            uiFetchState = spawnFetch(resolvedUiUrl)
+        else
+            loader:SetProgress(28, "Loading DomiUI...", false)
+        end
+    else
+        loader:SetProgress(15, "Downloading DomiHub...", false)
+    end
+
+    local hubFetchState = spawnFetch(resolvedUrl)
+
+    if hasUi then
+        local uiChunk = uiCachedChunk
+        if not uiChunk then
+            while not uiFetchState.Done and not cancelled() do
+                task.wait(0.02)
+            end
+            if cancelled() then return loader, false end
+            if not uiFetchState.Ok then
+                loader:Fail("DomiUI download failed: " .. tostring(uiFetchState.Source))
+                return loader, false
+            end
+            local okCompile
+            uiChunk, okCompile = compileSource(uiFetchState.Source, "DomiUI", 28, "Loading DomiUI...")
+            if not okCompile or cancelled() then return loader, false end
+        end
+
         local okRun, uiLib = pcall(uiChunk)
         if cancelled() then return loader, false end
         if not okRun then
@@ -766,12 +836,37 @@ function DomiLoader.Run(hubUrl, options)
             return loader, false
         end
         env.__DOMI_UI_LIB__ = uiLib
+
+        if uiFetchState and uiFetchState.Ok then
+            safeWriteCacheFile(uiCachePath, uiFetchState.Source)
+        elseif uiCachedSource and type(task) == "table" and type(task.delay) == "function" then
+            local refreshUrl, refreshPath, prevSrc = resolvedUiUrl, uiCachePath, uiCachedSource
+            task.delay(3, function()
+                local okFresh, fresh = pcall(game.HttpGet, game, refreshUrl)
+                if okFresh and type(fresh) == "string" and #fresh > 32 and fresh ~= prevSrc then
+                    local fn = loadstring(fresh)
+                    if type(fn) == "function" then
+                        safeWriteCacheFile(refreshPath, fresh)
+                    end
+                end
+            end)
+        end
     end
 
-    local hubChunk, okHub = fetchChunk(
-        resolvedUrl,
+    if not hubFetchState.Done then
+        loader:SetProgress(hasUi and 48 or 15, "Downloading DomiHub...", false)
+        while not hubFetchState.Done and not cancelled() do
+            task.wait(0.02)
+        end
+    end
+    if cancelled() then return loader, false end
+    if not hubFetchState.Ok then
+        loader:Fail("DomiHub download failed: " .. tostring(hubFetchState.Source))
+        return loader, false
+    end
+    local hubChunk, okHub = compileSource(
+        hubFetchState.Source,
         "DomiHub",
-        hasUi and 48 or 15,
         hasUi and 64 or 30,
         "Starting DomiHub..."
     )
