@@ -30,7 +30,7 @@
   "Status": "状态",
   "Shop": "商店",
   "Misc": "杂项",
-  "FARMING": "刷怪中",
+  "FARMING": "刷怪",
   "Start farm": "开始刷怪",
   "Farm method": "刷怪模式",
   "Level Farm": "刷等级",
@@ -1401,7 +1401,7 @@
   "solving the prison lever puzzle ({done}/{total})": "正在解开监狱拉杆机关（{done}/{total}）",
   "travelling to ": "正在前往 ",
   "staging at Marine Fortress; raid expected in {time}": "正在海军要塞待命；预计 {time} 后开启突袭",
-  "waiting for {target} (staying for {time})": "正在等待 {target}（停留 {time}）",
+  "waiting for {target} (staying for {time})": "正在等待 {target}（留服等待 {time}）",
   "waiting for {target} ({time} to hop)": "正在等待 {target}（{time} 后换服）",
   "equip a melee weapon to hit the cloud": "请装备格斗武器以击打宝藏云",
   "moving to the treasure cloud": "正在飞往宝藏云",
@@ -1669,5 +1669,12 @@
   "bell note {i}/{total}: {note}": "金钟音符 {i}/{total}：{note}",
   "Redeemed {n} code": "已兑换 {n} 个兑换码",
   "Redeemed {n} codes": "已兑换 {n} 个兑换码",
-  "Failed to load DomiHub": "加载 DomiHub 失败"
+  "Failed to load DomiHub": "加载 DomiHub 失败",
+  "Filter options...": "筛选选项...",
+  "waiting for {target} to activate": "正在等待 {target} 激活",
+  "cannon reloading; checking other cannon": "大炮装填中，正在检查其他大炮",
+  "starting the Colosseum show": "正在开启竞技场表演",
+  "PERFORMANCE": "性能优化",
+  "Performance mode": "性能模式",
+  "Extra performance mode": "极致性能模式"
 }
