@@ -691,7 +691,7 @@ function DomiLoader.Create(options)
         hintLabel.Visible = false
         local rawMessage = tostring(message or "Failed to load DomiHub")
         if warn then warn("[DomiLoader] " .. rawMessage) end
-        local clean = rawMessage:gsub("[\r\n]+", " ")
+        local clean = t(rawMessage):gsub("[\r\n]+", " ")
         statusLabel.Parent = card
         statusLabel.Position = UDim2.fromOffset(20, 46)
         statusLabel.Size = UDim2.new(1, -40, 0, 56)
