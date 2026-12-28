@@ -1,5 +1,5 @@
-local HUB_URL = "https://cdn.luaprotect.dev/u/8836f5/Oq3FwUglCf1j399L"
-local UI_URL = "https://cdn.luaprotect.dev/u/8836f5/baeHxYGBBsQFJ0xQ"
+local HUB_URL = "https://cdn.luaprotect.dev/u/abe42b/feOKsZf_l-jrzOIr"
+local UI_URL = "https://cdn.luaprotect.dev/u/abe42b/cUGo8D1ZhvVhAZfZ"
 
 local DomiLoader = {}
 
@@ -108,16 +108,47 @@ local function utf8Truncate(text, maxChars)
     return #text > maxChars and (text:sub(1, math.max(1, maxChars - 3)) .. "...") or text
 end
 
+local function normalizePreloadLang(raw)
+    if type(raw) ~= "string" then return nil end
+    local trimmed = raw:match("^%s*(.-)%s*$")
+    if trimmed == "" then return nil end
+    local lower = string.lower(trimmed)
+    if lower == "zh" or lower == "cn" or lower == "zh-cn" or lower == "zh_cn" or lower == "chinese" or lower == "中文" or lower == "简体中文" then
+        return "zh-CN"
+    elseif lower == "en" or lower == "en-us" or lower == "english" then
+        return "en"
+    end
+    return trimmed
+end
+
 local function readCachedLocale(env, baseUrl)
     local http = game:GetService("HttpService")
     local resolvedBase = env.__DOMI_LOCALES_URL__ or baseUrl or DEFAULT_LOCALES_URL
     local lang = "en"
+    local existingDoc = nil
     if safeIsFile("DomiHub/Interface.json") then
         local raw = safeReadFile("DomiHub/Interface.json")
         if raw then
             local ok, doc = pcall(http.JSONDecode, http, raw)
-            if ok and type(doc) == "table" and type(doc.Interface) == "table" and type(doc.Interface.Language) == "string" then
-                lang = doc.Interface.Language
+            if ok and type(doc) == "table" and type(doc.Interface) == "table" then
+                existingDoc = doc
+                if type(doc.Interface.Language) == "string" then
+                    lang = doc.Interface.Language
+                end
+            end
+        end
+    end
+    local forced = normalizePreloadLang(env.Language or env.DomiLanguage or (_G and (_G.Language or _G.DomiLanguage)))
+    if forced then
+        lang = forced
+        local doc = existingDoc or { SchemaVersion = 1, Interface = {} }
+        doc.SchemaVersion = doc.SchemaVersion or 1
+        doc.Interface = type(doc.Interface) == "table" and doc.Interface or {}
+        if doc.Interface.Language ~= forced then
+            doc.Interface.Language = forced
+            local okEnc, encoded = pcall(http.JSONEncode, http, doc)
+            if okEnc and type(encoded) == "string" then
+                safeWriteFile("DomiHub/Interface.json", encoded)
             end
         end
     end
@@ -501,6 +532,7 @@ function DomiLoader.Create(options)
         Progress = 0,
         Finished = false,
         Failed = false,
+        TimedOut = false,
         Destroyed = false,
         HubReported = false,
     }
@@ -621,10 +653,22 @@ function DomiLoader.Create(options)
                 tween(statusLabel, 0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { TextTransparency = 0 })
             end
         end
+        if self._OnProgress then self._OnProgress() end
     end
 
     function handle:Finish(statusText, onComplete)
-        if self.Destroyed or self.Finished or self.Failed then return false end
+        if self.Destroyed or self.Finished then return false end
+        if self.Failed then
+            if self.TimedOut then
+                self.Finished = true
+                self.Failed = false
+                self.TimedOut = false
+                if onComplete then onComplete() end
+                self:Destroy()
+                return true
+            end
+            return false
+        end
         self.Finished = true
         self.Progress = 100
         if onComplete then onComplete() end
@@ -668,11 +712,12 @@ function DomiLoader.Create(options)
         return true
     end
 
-    function handle:Fail(message)
+    function handle:Fail(message, isTimeout)
         if self.Destroyed or self.Finished or self.Failed then return end
         self.Failed = true
+        self.TimedOut = isTimeout == true
         stopAnim()
-        if env.__DOMI_LOADER__ == self then
+        if not self.TimedOut and env.__DOMI_LOADER__ == self then
             env.__DOMI_LOADER__ = nil
         end
         statusDot.BackgroundColor3 = COLORS.Error
@@ -725,16 +770,24 @@ function DomiLoader.Run(hubUrl, options)
     local resolvedUrl = env.__DOMI_HUB_URL__ or hubUrl
     local resolvedUiUrl = env.__DOMI_UI_URL__ or options.UiUrl
     local loader = DomiLoader.Create(options)
-    local timeoutSeconds = options.TimeoutSeconds or 45
+    local timeoutSeconds = options.TimeoutSeconds or 90
     local timeoutDeadline = os.clock() + timeoutSeconds
-    if type(task) == "table" and type(task.delay) == "function" then
-        local timeoutThread = task.delay(timeoutSeconds, function()
-            if not loader.Finished and not loader.Failed and not loader.Destroyed then
-                loader:Fail("Timed out waiting for DomiHub")
-            end
-        end)
-        loader._TimeoutThread = timeoutThread
+    local function armTimeout()
+        timeoutDeadline = os.clock() + timeoutSeconds
+        if loader._TimeoutThread and type(task) == "table" and type(task.cancel) == "function" then
+            pcall(task.cancel, loader._TimeoutThread)
+            loader._TimeoutThread = nil
+        end
+        if type(task) == "table" and type(task.delay) == "function" then
+            loader._TimeoutThread = task.delay(timeoutSeconds, function()
+                if not loader.Finished and not loader.Failed and not loader.Destroyed then
+                    loader:Fail("Timed out waiting for DomiHub", true)
+                end
+            end)
+        end
     end
+    loader._OnProgress = armTimeout
+    armTimeout()
 
     local function cancelled()
         return (loader.Destroyed or loader.Failed) and not loader.Finished
@@ -879,23 +932,41 @@ function DomiLoader.Run(hubUrl, options)
     end
 
     local okRun, runErr = pcall(hubChunk)
-    if cancelled() then return loader, false end
     if not okRun then
-        loader:Fail(tostring(runErr))
+        if not cancelled() then loader:Fail(tostring(runErr)) end
         return loader, false
     end
 
-    if not loader.Finished and not loader.Failed and not loader.Destroyed then
-        local function hasFreshHubGui()
-            for _, container in ipairs(getGuiContainers()) do
-                local current = container:FindFirstChild(HUB_GUI_NAME)
-                if current and not existingGuis[current] then
-                    return true
-                end
+    local function hasFreshHubGui()
+        for _, container in ipairs(getGuiContainers()) do
+            local current = container:FindFirstChild(HUB_GUI_NAME)
+            if current and not existingGuis[current] then
+                return true
             end
-            return false
         end
+        return false
+    end
 
+    if loader.TimedOut and not loader.Destroyed then
+        if hasFreshHubGui() then
+            loader:Finish("Ready")
+            return loader, true
+        end
+        task.spawn(function()
+            local lateUntil = os.clock() + 60
+            while loader.TimedOut and not loader.Finished and not loader.Destroyed and os.clock() < lateUntil do
+                if hasFreshHubGui() then
+                    loader:Finish("Ready")
+                    return
+                end
+                task.wait(0.25)
+            end
+        end)
+        return loader, true
+    end
+    if cancelled() then return loader, false end
+
+    if not loader.Finished and not loader.Failed and not loader.Destroyed then
         if not loader.HubReported and hasFreshHubGui() then
             loader:Finish("Ready")
         else
@@ -908,7 +979,15 @@ function DomiLoader.Run(hubUrl, options)
                     task.wait(0.08)
                 end
                 if not loader.Finished and not loader.Failed and not loader.Destroyed then
-                    loader:Fail("Timed out waiting for DomiHub")
+                    loader:Fail("Timed out waiting for DomiHub", true)
+                end
+                local lateUntil = os.clock() + 60
+                while loader.TimedOut and not loader.Finished and not loader.Destroyed and os.clock() < lateUntil do
+                    if hasFreshHubGui() then
+                        loader:Finish("Ready")
+                        return
+                    end
+                    task.wait(0.25)
                 end
             end)
         end
