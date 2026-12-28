@@ -6,7 +6,7 @@ local DomiLoader = {}
 local GUI_NAME = "DomiHubLoader"
 local HUB_GUI_NAME = "DomiHubFarm"
 local TASK_GUI_NAME = "DomiHubFarmTaskPill"
-local CARD_W, CARD_H, CARD_ERR_H = 324, 68, 132
+local CARD_W, CARD_H, CARD_ERR_H = 324, 68, 108
 local PILL_Y = 10
 local LOGO_PATH = "DomiHubPlanetLogo.png"
 local LOGO_DATA = "iVBORw0KGgoAAAANSUhEUgAAAKAAAACgCAMAAAC8EZcfAAADAFBMVEUAAAD+/v6Ed/x1aPFnWeX+/v5aSth+fv59cPhhUt4AAP/+/v5VVf7+/f6RhPpVVar+/v7+/f7+/v5eUNz+/v5dTOKGePv/AP+Lefw/P791Z/Hq5/x1Z/N3aPCFd/xrWOZnWOV1Z/GFdvuwp/Wqqv9aStlnWebNyPmGePuFd/taStmqVf+GePqlmvna1ftbS9dZSdd/f39ZSdd/P79OPNRnWOZbStl/P//Cu/tpWeVbStloWeVoWeW/v/+dkve7s/d2aO91Z/BYVNd/AH92aPB/f79lTNZgTueShvQAAH9kVdpsWtZ9cPd+cPg/P/9fUOJ+cPl9cPeXl/+vpvjq6PtoZtR9cfm/f/+jmfGqqqrOyffh3f3r6/VYPM1eTuBcUNteUNxeUNtlTOVgU91hUd52ad6jl/S/v7/Cu/ja1/paS+FbS+BeUN1mM8xiTdxgT91gT951Z9yCb/uAb/2Vh++QhfCQgf6bkfKkmvarovO7sva5svW5svTMxfn/f///v//n4/3//7T//8wA/wAA//8/P38zM8xISLZdT+BdTONfUdxfUN1dUOR/AP9gT9phTuBgTeBkVt9rXdxiU951Z95+ct59cN6ZZsyZZv+BdN+OhP+ZmcyekvyimPywpv+3r/m5sfXCvP/MzP/Oyv/Lx/Pa2trf3//d1v/c1v/d2/f/qqr/qv/i3/fo5P/v6/sAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADKNybDAAABAHRSTlMA/f3+/gP9A/7+AdMDT/4DLXGv/Yz+zQESBK3+zRCSEauOrP4Dz8z+MHKqA07//hOQAnIE/G8xBP4tT1CPBP7+TnMNAi8EDv/cAtYOkMsE/0uwBdzbDC4E3APb/w0MzSqKyRRIsPxMBNzbETayBSWI8too/Ex+iH6xf0t/20sCBEwDBQEBBAUHbZNYeMICTSpCOH6Mfn/bBQXaGQXdf0uEi38Ff4AHCEt/gAMD2n+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA9yE1KwAAFKBJREFUeNrtnAd3G0eSgHtCY4BBBgECBJhBEqRIMFrMQSIVVpbltA7rdQ5r797G25zD5ZxzzvnuN151dZianqFISSSF9+7GNkwCBOZDdVfo6upi7P/OFZYL8oeZIBxAPE2nGQcMLzhhrLC5e0/8/OOl+RY8M1CIIL3N1dlGhsNAs09cd3h8HqQ4OJMvYJvXMo1MZhYBfzbsuiV3ep4NylSEcV0XeBqQf8p1BeICa/JB4Ptt9qvXEC+TeZazkLNfQEBAnJ4JB2AihuxtzWcBAuHLrPnU+e6tGD4FyDUgELae+jwcYeuGL/PzQAf//pVrCBdYMEiAfy4BPzOwgJ+SgJ8eLMDVgQUMQxvwMxLw8xHgOAJy/nTsS0KCP5SAn7UBAfEphAfs+A5AFlhkZTKflYBfiAOGrNW6+pEO2MrsJjyWKeAXJOArBtCdZovwHZaGx66asAx8jRUUz6zhy72iAEsEMIB/5kvDLXjLFcvPz4ghZkEE6OUlYD4CHMb513IFYXC18vMzs18Wirxi+J5x82sSsB+NcYs1YQ4K1CscZcnnz4IAIRKMAEv5UAAe5LseARTTYPhKCYHvHT+T8a+BjSmzTaMjz3Ql4Ov57QhwHnRkkU3jcF/RPAS+OeDL+O+x5wFx1zeAvTza5D/NLxvA0hJqyTjOyuHgKmSIfENDQxn/NwDvebZqADNvSsCX8524rwvYglKZscuXYZndmfNzOSAceleaQQOYcyTgQd6JAKdh7VRg8+5VEZbZhOADQn+oIKxMYdYAfk4AMqHFDrEzPEQ7c0WEZXYf+JDQ/xIIcI0dmwHOlAAQfW7e6WaJGgMyqrEmDC5bfr4EfI9tweD9jhbgUKYrATkAEjVeAiUGLXGvQobIJy8A/BDwtqiOLDs1CVhzliNLLbRkhi257uXLEMdXA/r+CkzBE/Z+pCOdCLDjxrwxmYRu9tJkKOTn+eaahCeabGIop0fYdZy6BKw7zmHM2QHjtObLeu6DS5Ghxedfh/EVZlqYRCG/TN9xqhKw6jhHdBLORJYwm1WE5cvm8ydAhQvsvQiw5zhFCVh0nOVIjcfRVLc0XtbzPHf0wgkTfGKEQzaR84fQaA+BmXacigSswI9EKV7GoGKaAF48YZmNjXq+RxD3RKgc7kmjPQQzEaagwyUghx/7WRIvCEOzJPGQz/OyF0uIfHhpvrkgFOuRfQTMCcAjx8lzpl0JtYS4LglbRIDiGp24OMKITxN6QkVghNEgShl2HGllpJ2hhsYNcIwXXIInCC9MlwuETxNOgAC32HVhD9Gx4AjXNSDYGecwS/QYTCGIkOJdoAzLMT4kBAFuMHZSMHbbBz+nlFipMR3j4V8CUd1mz7legjC4aPkhoedPBGIG7kU6A25E6YhWYzrGwhTyoOVlvYuXYTnBB9cNkTUPGBFgyRE6IvMHv4ha4vQ949xeEhwz7KYtwgsgFPKzv7fXFnwxAQorraeg0hKnZwCz7otgaVihOZokvP9khGUWJD/UGxOp5zKZgb7nRFNQOTvHKWW1bXZHQxT5LfuT/CeUIcjvgZs+wCOgwuZqCBVRZtr4EumPpe1zb4CSgBRvWqMBX23uCWRYYMFwkm9KqF5wMkEdn1CRWpTCEjGrUJOs9h7ZbBCsCRlOZS2DAISPLcN0vjbbgKXIFpv0LAFWMbbn+CDHGNbv2r25bfG1wkLQti3q4xNKPvjw2JduTwRNBlZwz7MEiJEC59UqIuIYd4j7hUFeFBMgsHwS+s3HIkQ+OUYRXraN/ilgO54tQLUeqcmoGg0NitC8tyXfeb+dAPQfZx4in44wDd/UBo5Uc4zGXqjCeoSlrqgx7riR+LOjgdgzCdirbRsw58+tPCphgbWGSQwsb+HdFPs0Ivt2vE8EeORoHeYcnFwxGmPwdwbQnfqzQGbu2M2Y+CThI45yxCcR8Q4PbkEEqNPTEaGLKGa9RH4StlATulN6VwyM6I3RJOGdRyHU4xstdGAyTd1H174mlBjsriFcdrSVlqGqGuMiPr1s5Iebs+GGGIENdn/K92zCnzs/YUx+KEFYPb7G8APKUoBAOIV21kcNkX5YzTycjUpNQE+yhE8OsTD0tyZjfLkh/50Pzkto8eHiFvAWQxyeW1NNWC5JQuCTA6yWSxKKwopBNnyweJqSEZbwfDuThC83lPFnz6kpST6xvx+ob34DTA16BTnKXkcLEKTWlMPqVDiKUP7SifhCUODRW6wpPkp83s6+ohN8GSA81yjbfNNLukKC32avTqGxXuPC2CyCDHuOsTFGMbSaKBH23OcUn3QjN0O2IfSlDJ8xsYdiVIv/c8kw0HylkqiNEHSyxkQw3VJuAAiFDDn7O4cIkEvTEolQzkLnb9kB4fOEENFdskBUskzs7c9lAPIFIGzM3mFn7C9zPu/KdO30+NI8SnSmqUZkbCpyeIHg5Qe4+jAL9poGrJsFPP5yAJ8Ab4jcMMxEtiHnonhsfmV39dos8DX82c3w4YQ8WPj2whIWvqA8Z4RZCBdFNDdFnXI7WAMZ8hkkVN7NCFCKUOlMXY3v820SY/nXAbGAVrVZGMFbNY83d9fXf309vHdeWxPICqewAE6efX3KWlC0OcoQV3ASRwownycirOBPXMjvL9uxIMHz93fEVqS0/EFh5PxWOoBrJuChNPo4TcZefMmz465sOwwVYUQjRrtKRIivCb4wnLSDGM+f3JsQghhRZQ0hYI5snXuZx4Pbsrip9eJzEBknwkK/V5vhJoLWMSq4ER4psomwOa9t+4kYBqKYfWRk5a3COYovQiG7oLAIYIESeGt+YRq8SDaJJ+xLjXOut4K1UakxpSpmjSz5xBrKTwBiFur6zh21ABp5fmSkUAYre3KSgmttObfml8Zl0tFLXv4h2ufaG2aZpM1ykSnddTg3SyiOzJ2S76cAghV89qPrH+5MpG2Xx+zfYqs1D9fS0sLC+HQUayVW256fVeZZyzAyMcIgKvOnlyhSfo5cRSUJMR8P11Bm9trq+vru7ubmu5srH5SFO43zBbb/dc2ax0Lsd4w5qcYHWPxOf469JoR4mCI/6emGdHQpncq1t+NZkSAZH0ThahywtGzuly9ykutQ42pGW6YzhQiLefOW5VIqYE6maaOrAV7vHlXZU/hcKkPxcBjhOXUzySpOzCVX44TwVD16V6+UJkEbUHi9cjQPZ9h06eGAkrFP8SpaRw0fumR44i39e4VpPa8QRJBiIwGYsa+7q6wQ8S2dxqfjVRHUdTsWnrp5UT8ZS7/pZ9SXiCG+2fcajfgQJwAzjV1NyHnLfegl6Pq96PPzVc7MnaPhq8WTR3oaEMR8bKQbGUOYwgfXigocArZQOj+dUysSPFaJbhpZPhI35Cvkj98q1qLP6WyXxC4V5pBTARvrbERWOAWnaAiuJg6PlildVd9MOjEybkWamynGdcm8gVWqhNHp9V25lSayyIlr9jg8dQbiSqzU36Zw+XpReS6NV3WopDh1S0SyDpkR+FiskRc7va7rZdKvXQywdUWBERrEBqXD7vZyJwZXrUS3UHhxBh53nDF6g6gZQZDk3YKylAUZPoOXGeNVHOOADZfk1e/3u0e93psxsnxNsUV0n9h4dZ7w5ZbeKkTCiJT1GCZwbncPS670h3cbd2eVO1n65scf/833f/SvPy3Gr0qlYgrreOzT6b2NRbQXDyl/Rhj1O/6Zw22sG//0R9//+JtLN/Y2zxUYcvJp8hk6z8nopSHGBC017CGffNq1OIMXT72sm1aopSAmh52KaL2hYv156k0FzmKh8Mg5uZjfl9HfGdWV+GrRiX+nR652nMFY+vWDg4OfnClDmNl5OsCVsyQY8x95rW8Pk9/BweuAs7X1/FbhvHKLKPH/sblfOxURhUenK6oJ4ykfe8a18O1vfeevv/eDv//Hf/vvarVar1b1o1BknqbFb9GhrhXTEIWbjv8VT1Fi8IqgwvKOdfFfvf4///5PP/jed771x3/0B/vryhVrO1gqHfa73e1ezEQ7KYYQLU3NQkyIL4ZXYXFTLbTHMoOd5V63r60gmMGGP5v0JO43POVLEq6kWCGeAGcXRbQ8yRvxVyuxN8Jbi3XbkXwul4m5kShaWDSlX4ko5jRnbBSglhorxBciZJYqVxyDA7bTXHFmU3qS5mnRjIq1tqkk60VOb0csSJVGM1WycKF/H7eKy10ZzAylBjONWZWneXg8CJDZ0tGbljLKW/4njVfJEoRVHDtiZdJDEtkt972cDLROiwd3ZTzIwuDl4TND6tJRJ01vqRDzWof+g+eJKedpJqfTzb6QyZy2plMCLOuV5ymz0I5dD2nUX4yiUBP6VWnNgkSOVgZFK96nK5J0ws0o3Trz8EE2q7rSdhoiM6kDtarjcdXmlsk5ypoVkwZMGeS766xAF+7jD1/Xmf2iI8u2mUIZkhasR/KTf0G1veu9kFy3Y/VSjM9fVRNQXs0CP21lbOUWfHebxtFahjSzUInxwRPEMx7F8ejC2BA2Gg1RA10OLcc0PgzXOZIfPkl+VK2VcF3lXGnmg5icnuv7p2Rn5I93ca00O/vOKrsXJtJdnP84aAWt+fmlWHorkTzyvK5t+gzVW0aaydecvu97KXiY3Pras1/66vruF9+dmDg+LoQ8Jf9mn9EzCcJsSn7QXY4YlGLkFZYSWP4NbtZykrDnpacHfX9yf+93P7CzbWkpVnHxIChAfLgYKsrxB9nUHGZX5dp0FlDZ5rxWmIp5QY16Nz19OXldpS7DwpZIr54IiHPFYE2dpJ5faHtJMfp9zSdjJ53uqFSIPuP+jtxP6fvJFLWgQ3GdK0VN9h8wzS+/v3zn158bTSBex/0jMbZqm0TOvWqVWERWkznY8IDt24UA3hzSNTeUtjZFkn/k7CR/aE4FLwYFrvYlGBu7YRUg3WQ/MfndCjF/cp+karaaap8owqnYNok3J/L7wciaHN0RY5NHwrN2SRaGx8cX9FZTIEdZPIYxxJs4jQPpRNRWHXdieSSlODUu1A/+iwgFHlObYQApQ6qVL+6ur67+1q+dcaA2DFpgsUu4WbcgKZExXGSsfNPm0/nxasyDWJnWGu5JGULgG70upIbbiegtJn5vHbfqwEFfe/us2QgvT5O92IV5vSspyl70dqLm+5XvxiXmpP763QISbmkZTo3hhrbaSdy5Pjmkk+fg39iZ2sIDSgiSXHhN0okaRXaD8IXHbVUQYIkw7pK7XnuEEI7eEEULctMd6Oai7WLh386jzZQQ07/Zl17kuNsuXhprG74xUR3VozKrpOy493wv215sakJRGRTKzfsR3M2Ogq1z8sUIVV12dvTFspyLG+yXbxj5YbVoh4owTzbc67oiQOw83kYZrrEb8pvCZ30ZhUeS/OfmiwiJH3bFyCxKz6Dk15YWo0T23KVaFKkAD+Xb27exUmFNeh5Qjb05ayfnEfgMYTxQaMu6Hpw7TXasq99e6KXXzUgV7pnd28VQ7NzjJ5TZDqmdk4D+R4/U9QAJE3HMTe3EQxZEd/CsyqM6qVBx3Gh/OWA6Z8+ux32eiLYmH7ErgyK0axsncAaFwViielBV5xXVDyp26NId8EBpx53JxI7iI/MpwkQMMzomCMNgYjJRPhhVv+FsrBsNMVNkTJbevDqasmn8GF0tgPClFMIdsdRaY2Pk0xuHpN4I6wc5+xcZoZK9XPhuaKxkacuT8yFhO1WGgbjPjp9agcmKxai0rEP3mm/J2uudZAHmY/KlE4q6YlEjukXq8/zMofEfsRi665lZ7GJp7traWLJC1AO+x+xnkU44KTxVWG7NWSLMkxwhz+sSVlN+CQYmvM3anl1k6+0/QVeVFEI8aZAoRO+aKJ/UUWMRsALEEtsNq45a8z1BPxBB6Nmf6aOiFJgpr8tlPGsdh1Y6KtF121gqn1aJPvmEXWnihOY4TjkkeiJyZ9vJ7VhRy6/rvF8D/xOWg9G0qvEn7KfSJIRmWqtBnoyfd8mb4xpcemFTyo8CTDsN8eR8lJCeWQtPAPD3SXKlQ3MJ9DyJALwFAgx44F0GX0RIDd++NGofmexU/ERO1SFH/8RxkkAIcMq9FD5FaPmmCVhjbLC9CDB2pqmGtasGcAnsSxDeyl4SXwphDkS4AcHJnZwKlnJfE2Oc14D52ImhB+KIGx5poojZi+NDQisCyYmzsRvsD9XBvwyeq6MH/6xzdU0WWKcCgO8CO5TYhDlfnAuDwNOX5yYzcozJ0ck+7WQQ6GN1pHD+AuWXJIQA81l5PuR9Xycecw49fErPdjZxmfAgtoK4WPnZhJhw/ArcdIR9NTpB3qML9mXPOh0775IKpguXnyakgL+JR9w/1IBoaKIF8VG8V4U8X6wRRWH1JXTICSWhUlz/fQhbQY8zZosoOqFdi53QFmsR3SbgMvkUoc7K54YKQBjE+kCQlVO8JU5gNmIuk48Sik4aYqNqi63TLgGmjYHVJSCIugRkxZy8tA5ImhATAavYLIX0IjmKGkFs21NwnOrMJXZoQkJpV7DdTNPuVKG2dWINZzgj1WGXy6cIFdAx8IUs1utDtRSivT7w8HPrqviQUOlFQ2z2FeLdUgK7Wwr2gVg0U/Dy+QihLzbsN6iWdHRLoY6tIwtXxxcRopZYHXtUS6Fluw0EblWWroZPEt6FIb4GQ1ymTZm6+XsCMMj37Ehh+ir5DOEsJvxIW6u+lODLeUuJGR++Uj4zyiui79Yd2ncLleQf8v1vEMAQe6VcKZ+W4Qo7gSAipXPZYaxzmbAyV8ynCEVZywmbNY23/FcSrdV077er5pOEu6glUfe83H+lNKdbFGZw+sr5RBp45Fg8PLT/oKv6D5bZU+tpG+vg+PlTOzg+lSvZA/PTp/TADJ9it9i0Jp0//P8+rI8rweEE4PggSPCuAfyTAWy1y4LjyM6oZsWkm/IANG8PWdnqR82jftSMD0DXcbAhq6Sjd9MAignYZANwhffYruyJLgCjnuhLA9O1HVYmK6vYVf5n2LQdu8qPBwPU9x778q9D3PWGADwQhQ4tVecwKBduc69snqBez/8FPM5wNljXCa0Z4sGg4UlGVRRbvkjj979VdRWDUYMSxQAAAABJRU5ErkJggg=="
@@ -89,6 +89,25 @@ local function safeWriteCacheFile(path, content)
     if type(writefile) ~= "function" or type(content) ~= "string" or content == "" then return end
     safeEnsureFolder("DomiHub")
     pcall(writefile, path, content)
+end
+
+local function safeDeleteFile(path)
+    if type(delfile) ~= "function" or type(path) ~= "string" or path == "" then return end
+    if safeIsFile(path) then
+        pcall(delfile, path)
+    end
+end
+
+local function isEphemeralLoaderUrl(url)
+    if type(url) ~= "string" or url == "" then return false end
+    return string.lower(url):find("luaprotect%.dev") ~= nil
+end
+
+local function isEphemeralLoaderSource(content)
+    if type(content) ~= "string" or content == "" then return false end
+    return content:find("_LP_CONFIG", 1, true) ~= nil
+        or content:find("_LP_RUNNER_CONFIG", 1, true) ~= nil
+        or content:find("luaprotect.dev", 1, true) ~= nil
 end
 
 local function urlCachePath(url)
@@ -601,26 +620,55 @@ function DomiLoader.Create(options)
         ZIndex = 2,
     }, card)
 
+    local errDivider = make("Frame", "ErrorDivider", {
+        Position = UDim2.fromOffset(14, 70),
+        Size = UDim2.new(1, -28, 0, 1),
+        BackgroundColor3 = COLORS.Error,
+        BackgroundTransparency = 0.82,
+        BorderSizePixel = 0,
+        Visible = false,
+        ZIndex = 2,
+    }, card)
+
     local dismissButton = make("TextButton", "DismissButton", {
         AnchorPoint = Vector2.new(1, 1),
-        Position = UDim2.new(1, -18, 1, -12),
-        Size = UDim2.fromOffset(78, 24),
-        BackgroundColor3 = COLORS.Stop,
+        Position = UDim2.new(1, -14, 1, -10),
+        Size = UDim2.fromOffset(76, 24),
+        BackgroundColor3 = rgb(52, 26, 36),
         BorderSizePixel = 0,
         AutoButtonColor = false,
         Font = Enum.Font.GothamMedium,
         Text = t("Dismiss"),
-        TextColor3 = COLORS.StopText,
+        TextColor3 = rgb(252, 228, 232),
         TextSize = 11,
         Visible = false,
         ZIndex = 2,
     }, card)
     round(dismissButton, UDim.new(1, 0))
-    make("UIStroke", "DismissBorder", {
-        Color = COLORS.StopBorder,
+    local dismissStroke = make("UIStroke", "DismissBorder", {
+        Color = rgb(176, 88, 100),
         Thickness = 1,
+        Transparency = 0.28,
         ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
     }, dismissButton)
+    if dismissButton.MouseEnter and dismissButton.MouseLeave then
+        dismissButton.MouseEnter:Connect(function()
+            tween(dismissButton, 0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, {
+                BackgroundColor3 = rgb(72, 34, 46),
+            })
+            tween(dismissStroke, 0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, {
+                Transparency = 0.1,
+            })
+        end)
+        dismissButton.MouseLeave:Connect(function()
+            tween(dismissButton, 0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, {
+                BackgroundColor3 = rgb(52, 26, 36),
+            })
+            tween(dismissStroke, 0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, {
+                Transparency = 0.28,
+            })
+        end)
+    end
 
     local shellFadeTargets = {
         { card, "BackgroundTransparency", 0.03 },
@@ -902,33 +950,61 @@ function DomiLoader.Create(options)
         strokeGradient:Destroy()
         fillGradient:Destroy()
         cardStroke.Color = COLORS.Error
+        cardStroke.Transparency = 0.38
         topSheen.BackgroundColor3 = COLORS.Error
-        fill.BackgroundColor3 = COLORS.Error
-        percentLabel.Text = "ERR"
-        percentLabel.TextColor3 = COLORS.Error
-        statusLabel.TextColor3 = COLORS.StopText
-        statusLabel.TextTransparency = 0
+        track.Visible = false
         hintLabel.Visible = false
+        errDivider.Visible = true
+
+        logoHolder.AnchorPoint = Vector2.new(0, 0)
+        tween(logoHolder, 0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, {
+            Position = UDim2.fromOffset(14, 14),
+            Size = UDim2.fromOffset(32, 32),
+        })
+        header.Position = UDim2.fromOffset(54, 13)
+        header.Size = UDim2.new(1, -112, 0, 18)
+
+        percentLabel.AnchorPoint = Vector2.new(1, 0)
+        percentLabel.Position = UDim2.new(1, -14, 0, 12)
+        percentLabel.Size = UDim2.fromOffset(42, 18)
+        percentLabel.BackgroundColor3 = rgb(58, 26, 36)
+        percentLabel.BackgroundTransparency = 0.15
+        percentLabel.Text = "ERR"
+        percentLabel.TextColor3 = rgb(244, 142, 134)
+        percentLabel.TextSize = 10
+        percentLabel.TextXAlignment = Enum.TextXAlignment.Center
+        round(percentLabel, UDim.new(1, 0))
+        make("UIStroke", "ErrBadgeBorder", {
+            Color = COLORS.Error,
+            Thickness = 1,
+            Transparency = 0.45,
+            ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+        }, percentLabel)
+
         local rawMessage = tostring(message or "Failed to load DomiHub")
         if warn then warn("[DomiLoader] " .. rawMessage) end
         local clean = t(rawMessage):gsub("[\r\n]+", " ")
         statusLabel.Parent = card
-        statusLabel.Position = UDim2.fromOffset(58, 30)
-        statusLabel.Size = UDim2.new(1, -78, 0, 52)
+        statusLabel.Position = UDim2.fromOffset(54, 34)
+        statusLabel.Size = UDim2.new(1, -68, 0, 32)
+        statusLabel.TextColor3 = rgb(216, 198, 206)
+        statusLabel.TextSize = 11
+        statusLabel.TextTransparency = 0
         statusLabel.TextWrapped = true
+        statusLabel.TextTruncate = Enum.TextTruncate.AtEnd
         statusLabel.TextYAlignment = Enum.TextYAlignment.Top
-        statusLabel.Text = utf8Truncate(clean, 160)
-        track.Position = UDim2.fromOffset(58, 86)
+        statusLabel.Text = utf8Truncate(clean, 140)
+
         dismissButton.Text = t("Dismiss")
         dismissButton.Visible = true
         tween(card, 0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, {
             Size = UDim2.fromOffset(pillWidth, CARD_ERR_H),
         })
         tween(cardCorner, 0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, {
-            CornerRadius = UDim.new(0, 22),
+            CornerRadius = UDim.new(0, 18),
         })
         tween(sheenCorner, 0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, {
-            CornerRadius = UDim.new(0, 22),
+            CornerRadius = UDim.new(0, 18),
         })
     end
 
@@ -1003,7 +1079,17 @@ function DomiLoader.Run(hubUrl, options)
     local function spawnFetch(url)
         local state = { Done = false }
         local function doFetch()
-            local okFetch, source = pcall(game.HttpGet, game, url)
+            local okFetch, source
+            for attempt = 1, 3 do
+                if cancelled() then break end
+                okFetch, source = pcall(game.HttpGet, game, url)
+                if okFetch and type(source) == "string" and source ~= "" then
+                    break
+                end
+                if attempt < 3 and not cancelled() and type(task) == "table" and type(task.wait) == "function" then
+                    task.wait(0.6 * attempt)
+                end
+            end
             state.Ok = okFetch and type(source) == "string" and source ~= ""
             state.Source = source
             state.Done = true
@@ -1028,7 +1114,11 @@ function DomiLoader.Run(hubUrl, options)
 
     local hasUi = type(resolvedUiUrl) == "string" and resolvedUiUrl ~= ""
     local uiCachePath = hasUi and urlCachePath(resolvedUiUrl) or nil
-    local hasCachedFile = hasUi and safeIsFile(uiCachePath) or false
+    local canCacheUi = hasUi and not isEphemeralLoaderUrl(resolvedUiUrl)
+    if hasUi and not canCacheUi then
+        safeDeleteFile(uiCachePath)
+    end
+    local hasCachedFile = canCacheUi and safeIsFile(uiCachePath) or false
 
     local uiFetchState, hubFetchState
     if hasUi then
@@ -1049,6 +1139,10 @@ function DomiLoader.Run(hubUrl, options)
     local uiCachedChunk, uiCachedSource
     if hasCachedFile then
         local cached = safeReadFile(uiCachePath)
+        if cached and isEphemeralLoaderSource(cached) then
+            safeDeleteFile(uiCachePath)
+            cached = nil
+        end
         if cached and #cached > 32 then
             local fn = loadstring(cached)
             if type(fn) == "function" then
@@ -1115,13 +1209,13 @@ function DomiLoader.Run(hubUrl, options)
 
         env.__DOMI_UI_LIB__ = uiLib
 
-        if uiFetchState and uiFetchState.Ok then
+        if canCacheUi and uiFetchState and uiFetchState.Ok and not isEphemeralLoaderSource(uiFetchState.Source) then
             safeWriteCacheFile(uiCachePath, uiFetchState.Source)
-        elseif uiCachedSource and type(task) == "table" and type(task.delay) == "function" then
+        elseif canCacheUi and uiCachedSource and type(task) == "table" and type(task.delay) == "function" then
             local refreshUrl, refreshPath, prevSrc = resolvedUiUrl, uiCachePath, uiCachedSource
             task.delay(3, function()
                 local okFresh, fresh = pcall(game.HttpGet, game, refreshUrl)
-                if okFresh and type(fresh) == "string" and #fresh > 32 and fresh ~= prevSrc then
+                if okFresh and type(fresh) == "string" and #fresh > 32 and fresh ~= prevSrc and not isEphemeralLoaderSource(fresh) then
                     local fn = loadstring(fresh)
                     if type(fn) == "function" then
                         safeWriteCacheFile(refreshPath, fresh)
