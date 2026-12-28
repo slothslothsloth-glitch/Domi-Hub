@@ -5,7 +5,12 @@ local DomiLoader = {}
 
 local GUI_NAME = "DomiHubLoader"
 local HUB_GUI_NAME = "DomiHubFarm"
-local CARD_W, CARD_H, CARD_ERR_H = 304, 112, 160
+local TASK_GUI_NAME = "DomiHubFarmTaskPill"
+local CARD_W, CARD_H, CARD_ERR_H = 324, 68, 132
+local PILL_Y = 10
+local LOGO_PATH = "DomiHubPlanetLogo.png"
+local LOGO_DATA = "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"
+local BASE64_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 
 local WAIT_HINTS = {
     { 0, "Please wait, this may take a moment..." },
@@ -17,17 +22,18 @@ local rgb = Color3.fromRGB
 local WHITE = rgb(255, 255, 255)
 local BLACK = rgb(0, 0, 0)
 local COLORS = {
-    SurfaceTop = rgb(26, 30, 48),
-    SurfaceBottom = rgb(16, 19, 31),
-    TopSheen = rgb(110, 118, 240),
-    Control = rgb(12, 15, 26),
-    BorderTop = rgb(124, 132, 238),
-    BorderMid = rgb(52, 59, 88),
-    Border = rgb(40, 46, 70),
+    SurfaceTop = rgb(24, 28, 46),
+    SurfaceBottom = rgb(15, 18, 30),
+    TopSheen = rgb(116, 122, 244),
+    Control = rgb(14, 17, 30),
+    BorderTop = rgb(156, 140, 255),
+    BorderMid = rgb(99, 102, 241),
+    Border = rgb(126, 114, 246),
+    LogoViolet = rgb(156, 94, 255),
     LogoBlue = rgb(99, 102, 241),
     LogoLilac = rgb(190, 201, 255),
     ShimmerGlow = rgb(236, 240, 255),
-    Accent = rgb(198, 208, 255),
+    Accent = rgb(186, 196, 255),
     TitleText = rgb(247, 248, 253),
     Quiet = rgb(164, 173, 199),
     Hint = rgb(116, 126, 156),
@@ -270,6 +276,75 @@ local function addShadow(parent, name, color, blur, offsetY, zIndex)
     return ok and shadow or nil
 end
 
+local function decodeBase64(encoded)
+    local decoded = {}
+    for index = 1, #encoded, 4 do
+        local first = string.find(BASE64_CHARS, encoded:sub(index, index), 1, true) - 1
+        local second = string.find(BASE64_CHARS, encoded:sub(index + 1, index + 1), 1, true) - 1
+        local thirdChar = encoded:sub(index + 2, index + 2)
+        local fourthChar = encoded:sub(index + 3, index + 3)
+        local third = thirdChar == "=" and 0 or string.find(BASE64_CHARS, thirdChar, 1, true) - 1
+        local fourth = fourthChar == "=" and 0 or string.find(BASE64_CHARS, fourthChar, 1, true) - 1
+        decoded[#decoded + 1] = string.char(first * 4 + math.floor(second / 16))
+        if thirdChar ~= "=" then
+            decoded[#decoded + 1] = string.char(second % 16 * 16 + math.floor(third / 4))
+        end
+        if fourthChar ~= "=" then
+            decoded[#decoded + 1] = string.char(third % 4 * 64 + fourth)
+        end
+    end
+    return table.concat(decoded)
+end
+
+local cachedLogoAsset = nil
+local function resolveLogoAsset()
+    if cachedLogoAsset ~= nil then
+        return cachedLogoAsset or nil
+    end
+    if type(getcustomasset) ~= "function" then
+        cachedLogoAsset = false
+        return nil
+    end
+    if not safeIsFile(LOGO_PATH) then
+        if type(writefile) ~= "function" or LOGO_DATA == "" then
+            cachedLogoAsset = false
+            return nil
+        end
+        local okWrite = pcall(writefile, LOGO_PATH, decodeBase64(LOGO_DATA))
+        if not okWrite then
+            cachedLogoAsset = false
+            return nil
+        end
+    end
+    local okAsset, asset = pcall(getcustomasset, LOGO_PATH)
+    if okAsset and type(asset) == "string" and asset ~= "" then
+        cachedLogoAsset = asset
+        return asset
+    end
+    cachedLogoAsset = false
+    return nil
+end
+
+local function resolveTaskTarget(target)
+    if type(target) == "table" then
+        if target.TaskPill then
+            return target.TaskGui, target.TaskPill, target.TaskDot, target.TaskLabel
+        end
+        if target.Size and target.Position then
+            local pGui = target.Parent
+            return pGui, target, target:FindFirstChild("TaskDot"), target:FindFirstChild("Task")
+        end
+    end
+    for _, container in ipairs(getGuiContainers()) do
+        local tGui = container:FindFirstChild(TASK_GUI_NAME)
+        local tPill = tGui and tGui:FindFirstChild("TaskPill")
+        if tPill then
+            return tGui, tPill, tPill:FindFirstChild("TaskDot"), tPill:FindFirstChild("Task")
+        end
+    end
+    return nil, nil, nil, nil
+end
+
 function DomiLoader.Create(options)
     options = options or {}
     local env = getEnv()
@@ -300,17 +375,24 @@ function DomiLoader.Create(options)
         DisplayOrder = 999999,
     }, mountParent)
 
+    local pillWidth = CARD_W
+    local okWs, ws = pcall(game.GetService, game, "Workspace")
+    local cam = okWs and ws and ws.CurrentCamera
+    if cam and cam.ViewportSize and cam.ViewportSize.X > 120 then
+        pillWidth = math.min(CARD_W, math.max(240, math.floor(cam.ViewportSize.X - 24)))
+    end
+
     local card = make("Frame", "LoaderCard", {
-        AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(CARD_W, CARD_H),
+        AnchorPoint = Vector2.new(0.5, 0),
+        Position = UDim2.new(0.5, 0, 0, PILL_Y),
+        Size = UDim2.fromOffset(pillWidth, CARD_H),
         BackgroundColor3 = WHITE,
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
     }, gui)
-    round(card, UDim.new(0, 12))
-    local ambientShadow = addShadow(card, "LoaderAmbientShadow", BLACK, 26, 9, -2)
-    local contactShadow = addShadow(card, "LoaderContactShadow", BLACK, 8, 2, -1)
+    local cardCorner = round(card, UDim.new(0, CARD_H / 2))
+    local ambientShadow = addShadow(card, "LoaderAmbientShadow", COLORS.LogoBlue, 24, 2, -2)
+    local contactShadow = addShadow(card, "LoaderContactShadow", BLACK, 10, 3, -1)
     make("UIGradient", "SurfaceGradient", {
         Color = ColorSequence.new(COLORS.SurfaceTop, COLORS.SurfaceBottom),
         Rotation = 90,
@@ -318,17 +400,17 @@ function DomiLoader.Create(options)
 
     local cardStroke = make("UIStroke", "Border", {
         Color = WHITE,
-        Thickness = 1.15,
+        Thickness = 1.6,
         Transparency = 1,
         ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
     }, card)
     local strokeGradient = make("UIGradient", "BorderGradient", {
         Color = ColorSequence.new({
             ColorSequenceKeypoint.new(0, COLORS.BorderTop),
-            ColorSequenceKeypoint.new(0.32, COLORS.BorderMid),
+            ColorSequenceKeypoint.new(0.45, COLORS.BorderMid),
             ColorSequenceKeypoint.new(1, COLORS.Border),
         }),
-        Rotation = 90,
+        Rotation = 15,
     }, cardStroke)
 
     local topSheen = make("Frame", "TopSheen", {
@@ -338,11 +420,11 @@ function DomiLoader.Create(options)
         BorderSizePixel = 0,
         ZIndex = 1,
     }, card)
-    round(topSheen, UDim.new(0, 12))
+    local sheenCorner = round(topSheen, UDim.new(0, CARD_H / 2))
     make("UIGradient", "SheenFade", {
         Rotation = 90,
         Transparency = NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 0.91),
+            NumberSequenceKeypoint.new(0, 0.90),
             NumberSequenceKeypoint.new(0.45, 0.98),
             NumberSequenceKeypoint.new(1, 1),
         }),
@@ -350,17 +432,70 @@ function DomiLoader.Create(options)
 
     local cardScale = make("UIScale", "CardScale", { Scale = 0.92 }, card)
 
+    local logoAsset = resolveLogoAsset()
+    local logoImage, logoFallback, logoFallbackStroke
+    local logoHolder = make("Frame", "LogoHolder", {
+        AnchorPoint = Vector2.new(0, 0.5),
+        Position = UDim2.new(0, 14, 0.5, 0),
+        Size = UDim2.fromOffset(36, 36),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ZIndex = 2,
+    }, card)
+    if logoAsset then
+        logoImage = make("ImageLabel", "LogoIcon", {
+            Size = UDim2.fromScale(1, 1),
+            BackgroundTransparency = 1,
+            BorderSizePixel = 0,
+            Image = logoAsset,
+            ImageTransparency = 1,
+            ScaleType = Enum.ScaleType.Fit,
+            ZIndex = 2,
+        }, logoHolder)
+    else
+        logoFallback = make("Frame", "LogoFallback", {
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.fromOffset(22, 22),
+            Rotation = 45,
+            BackgroundColor3 = COLORS.LogoBlue,
+            BackgroundTransparency = 1,
+            BorderSizePixel = 0,
+            ZIndex = 2,
+        }, logoHolder)
+        round(logoFallback, UDim.new(0, 5))
+        logoFallbackStroke = make("UIStroke", "LogoStroke", {
+            Color = COLORS.LogoLilac,
+            Thickness = 1.6,
+            Transparency = 1,
+        }, logoFallback)
+    end
+
+    local titleText = options.Title or "DOMI HUB"
     local header = make("Frame", "Header", {
-        Position = UDim2.fromOffset(20, 16),
-        Size = UDim2.new(1, -40, 0, 22),
+        Position = UDim2.fromOffset(58, 10),
+        Size = UDim2.new(1, -124, 0, 17),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         ZIndex = 2,
     }, card)
 
+    local titleLabel = make("TextLabel", "Title", {
+        Position = UDim2.fromOffset(0, 0),
+        Size = UDim2.new(1, -16, 1, 0),
+        BackgroundTransparency = 1,
+        Font = Enum.Font.GothamBold,
+        Text = titleText,
+        TextColor3 = COLORS.TitleText,
+        TextSize = 13,
+        TextTransparency = 1,
+        TextXAlignment = Enum.TextXAlignment.Left,
+    }, header)
+
+    local dotOffsetX = math.min(130, math.max(54, #titleText * 9 + 6))
     local pulseRing = make("Frame", "PulseRing", {
         AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromOffset(5, 11),
+        Position = UDim2.fromOffset(dotOffsetX, 9),
         Size = UDim2.fromOffset(10, 10),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
@@ -374,7 +509,7 @@ function DomiLoader.Create(options)
 
     local statusDot = make("Frame", "StatusDot", {
         AnchorPoint = Vector2.new(0.5, 0.5),
-        Position = UDim2.fromOffset(5, 11),
+        Position = UDim2.fromOffset(dotOffsetX, 9),
         Size = UDim2.fromOffset(6, 6),
         BackgroundColor3 = COLORS.LogoLilac,
         BackgroundTransparency = 1,
@@ -383,33 +518,21 @@ function DomiLoader.Create(options)
     round(statusDot, UDim.new(1, 0))
     local dotGlow = addShadow(statusDot, "DotGlow", COLORS.LogoBlue, 8, 0, -1)
 
-    local titleLabel = make("TextLabel", "Title", {
-        Position = UDim2.fromOffset(18, 0),
-        Size = UDim2.new(1, -18, 1, 0),
-        BackgroundTransparency = 1,
-        Font = Enum.Font.GothamBold,
-        Text = options.Title or "DOMI HUB",
-        TextColor3 = COLORS.TitleText,
-        TextSize = 14,
-        TextTransparency = 1,
-        TextXAlignment = Enum.TextXAlignment.Left,
-    }, header)
-
     local metaRow = make("Frame", "MetaRow", {
-        Position = UDim2.fromOffset(20, 49),
-        Size = UDim2.new(1, -40, 0, 16),
+        Position = UDim2.fromOffset(58, 28),
+        Size = UDim2.new(1, -124, 0, 14),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
         ZIndex = 2,
     }, card)
 
     local statusLabel = make("TextLabel", "StatusText", {
-        Size = UDim2.new(1, -46, 1, 0),
+        Size = UDim2.fromScale(1, 1),
         BackgroundTransparency = 1,
         Font = Enum.Font.Gotham,
         Text = t(options.InitialStatus or "Initializing..."),
         TextColor3 = COLORS.Quiet,
-        TextSize = 12,
+        TextSize = 11,
         TextTransparency = 1,
         TextTruncate = Enum.TextTruncate.AtEnd,
         TextXAlignment = Enum.TextXAlignment.Left,
@@ -417,20 +540,21 @@ function DomiLoader.Create(options)
 
     local percentLabel = make("TextLabel", "PercentText", {
         AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, 0, 0.5, 0),
-        Size = UDim2.fromOffset(42, 16),
+        Position = UDim2.new(1, -20, 0, 26),
+        Size = UDim2.fromOffset(54, 22),
         BackgroundTransparency = 1,
-        Font = Enum.Font.GothamSemibold,
+        Font = Enum.Font.GothamBold,
         Text = "0%",
         TextColor3 = COLORS.Accent,
-        TextSize = 11,
+        TextSize = 16,
         TextTransparency = 1,
         TextXAlignment = Enum.TextXAlignment.Right,
-    }, metaRow)
+        ZIndex = 2,
+    }, card)
 
     local track = make("Frame", "ProgressTrack", {
-        Position = UDim2.fromOffset(20, 73),
-        Size = UDim2.new(1, -40, 0, 5),
+        Position = UDim2.fromOffset(58, 48),
+        Size = UDim2.new(1, -78, 0, 6),
         BackgroundColor3 = COLORS.Control,
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
@@ -454,22 +578,23 @@ function DomiLoader.Create(options)
     local fillGlow = addShadow(fill, "FillGlow", COLORS.LogoBlue, 10, 0, -1)
     local fillGradient = make("UIGradient", "FillGradient", {
         Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, COLORS.LogoBlue),
-            ColorSequenceKeypoint.new(0.45, COLORS.LogoLilac),
-            ColorSequenceKeypoint.new(0.55, COLORS.ShimmerGlow),
-            ColorSequenceKeypoint.new(0.65, COLORS.LogoLilac),
+            ColorSequenceKeypoint.new(0, COLORS.LogoViolet),
+            ColorSequenceKeypoint.new(0.32, COLORS.LogoBlue),
+            ColorSequenceKeypoint.new(0.50, COLORS.LogoLilac),
+            ColorSequenceKeypoint.new(0.58, COLORS.ShimmerGlow),
+            ColorSequenceKeypoint.new(0.68, COLORS.LogoLilac),
             ColorSequenceKeypoint.new(1, COLORS.LogoBlue),
         }),
     }, fill)
 
     local hintLabel = make("TextLabel", "HintText", {
-        Position = UDim2.fromOffset(20, 87),
-        Size = UDim2.new(1, -40, 0, 14),
+        Position = UDim2.fromOffset(58, 56),
+        Size = UDim2.new(1, -78, 0, 10),
         BackgroundTransparency = 1,
         Font = Enum.Font.Gotham,
         Text = t(WAIT_HINTS[1][2]),
         TextColor3 = COLORS.Hint,
-        TextSize = 10,
+        TextSize = 8,
         TextTransparency = 1,
         TextTruncate = Enum.TextTruncate.AtEnd,
         TextXAlignment = Enum.TextXAlignment.Left,
@@ -478,7 +603,7 @@ function DomiLoader.Create(options)
 
     local dismissButton = make("TextButton", "DismissButton", {
         AnchorPoint = Vector2.new(1, 1),
-        Position = UDim2.new(1, -20, 1, -14),
+        Position = UDim2.new(1, -18, 1, -12),
         Size = UDim2.fromOffset(78, 24),
         BackgroundColor3 = COLORS.Stop,
         BorderSizePixel = 0,
@@ -490,35 +615,48 @@ function DomiLoader.Create(options)
         Visible = false,
         ZIndex = 2,
     }, card)
-    round(dismissButton, UDim.new(0, 6))
+    round(dismissButton, UDim.new(1, 0))
     make("UIStroke", "DismissBorder", {
         Color = COLORS.StopBorder,
         Thickness = 1,
         ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
     }, dismissButton)
 
-    local fadeTargets = {
+    local shellFadeTargets = {
         { card, "BackgroundTransparency", 0.03 },
         { topSheen, "BackgroundTransparency", 0 },
-        { cardStroke, "Transparency", 0.14 },
+        { cardStroke, "Transparency", 0.12 },
+    }
+    if ambientShadow then
+        shellFadeTargets[#shellFadeTargets + 1] = { ambientShadow, "Transparency", 0.82 }
+    end
+    if contactShadow then
+        shellFadeTargets[#shellFadeTargets + 1] = { contactShadow, "Transparency", 0.66 }
+    end
+
+    local contentFadeTargets = {
         { statusDot, "BackgroundTransparency", 0 },
         { titleLabel, "TextTransparency", 0 },
         { percentLabel, "TextTransparency", 0 },
         { statusLabel, "TextTransparency", 0 },
-        { hintLabel, "TextTransparency", 0 },
         { track, "BackgroundTransparency", 0 },
         { trackStroke, "Transparency", 0.55 },
         { fill, "BackgroundTransparency", 0 },
     }
-    for _, shadow in ipairs({
-        { ambientShadow, 0.82 },
-        { contactShadow, 0.66 },
-        { dotGlow, 0.45 },
-        { fillGlow, 0.52 },
-    }) do
-        if shadow[1] then
-            fadeTargets[#fadeTargets + 1] = { shadow[1], "Transparency", shadow[2] }
-        end
+    if logoImage then
+        contentFadeTargets[#contentFadeTargets + 1] = { logoImage, "ImageTransparency", 0 }
+    end
+    if logoFallback then
+        contentFadeTargets[#contentFadeTargets + 1] = { logoFallback, "BackgroundTransparency", 0.15 }
+    end
+    if logoFallbackStroke then
+        contentFadeTargets[#contentFadeTargets + 1] = { logoFallbackStroke, "Transparency", 0.1 }
+    end
+    if dotGlow then
+        contentFadeTargets[#contentFadeTargets + 1] = { dotGlow, "Transparency", 0.45 }
+    end
+    if fillGlow then
+        contentFadeTargets[#contentFadeTargets + 1] = { fillGlow, "Transparency", 0.52 }
     end
 
     local handle = {
@@ -556,8 +694,8 @@ function DomiLoader.Create(options)
         })
     end
 
-    local function fadeAll(duration, style, dir, visible)
-        for _, entry in ipairs(fadeTargets) do
+    local function fadeList(targets, duration, style, dir, visible)
+        for _, entry in ipairs(targets) do
             tween(entry[1], duration, style, dir, {
                 [entry[2]] = visible and entry[3] or 1,
             })
@@ -576,7 +714,8 @@ function DomiLoader.Create(options)
     end
 
     tween(cardScale, 0.26, Enum.EasingStyle.Back, Enum.EasingDirection.Out, { Scale = 1 })
-    fadeAll(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, true)
+    fadeList(shellFadeTargets, 0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, true)
+    fadeList(contentFadeTargets, 0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, true)
 
     local startClock = os.clock()
     local lastClock = startClock
@@ -605,8 +744,6 @@ function DomiLoader.Create(options)
         end
         if nextHint ~= hintLabel.Text then
             hintLabel.Text = nextHint
-            hintLabel.TextTransparency = 0.55
-            tween(hintLabel, 0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { TextTransparency = 0 })
         end
 
         if visualProgress < CREEP_CAP and now >= nextCreepAt then
@@ -656,14 +793,14 @@ function DomiLoader.Create(options)
         if self._OnProgress then self._OnProgress() end
     end
 
-    function handle:Finish(statusText, onComplete)
+    function handle:Finish(statusText, onComplete, taskTarget)
         if self.Destroyed or self.Finished then return false end
         if self.Failed then
             if self.TimedOut then
                 self.Finished = true
                 self.Failed = false
                 self.TimedOut = false
-                if onComplete then onComplete() end
+                if onComplete then onComplete(false) end
                 self:Destroy()
                 return true
             end
@@ -671,7 +808,9 @@ function DomiLoader.Create(options)
         end
         self.Finished = true
         self.Progress = 100
-        if onComplete then onComplete() end
+        local targetGui, targetPill, targetDot, targetLabel = resolveTaskTarget(taskTarget)
+        local handlesTaskReveal = targetGui ~= nil and targetPill ~= nil
+        if onComplete then onComplete(handlesTaskReveal) end
         local startVal = displayProgress
         local rampDur = startVal < 98 and math.clamp((100 - startVal) / 360, 0.09, 0.16) or 0.08
         tween(fill, rampDur, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, {
@@ -695,18 +834,54 @@ function DomiLoader.Create(options)
             percentLabel.TextColor3 = COLORS.Success
             statusLabel.Text = t((statusText and statusText ~= "") and statusText or "Ready")
             statusLabel.TextTransparency = 0
-            tween(hintLabel, 0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { TextTransparency = 1 })
             statusDot.BackgroundColor3 = COLORS.Success
             if dotGlow then dotGlow.Color = COLORS.Success end
             if fillGlow then fillGlow.Color = COLORS.Success end
             pulseRingStroke.Transparency = 1
             fillGradient.Offset = Vector2.new(0, 0)
 
-            task.wait(0.12)
+            task.wait(0.10)
             if self.Destroyed then return end
-            tween(cardScale, 0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In, { Scale = 0.95 })
-            fadeAll(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In, false)
-            task.wait(0.16)
+
+            if not targetPill then
+                targetGui, targetPill, targetDot, targetLabel = resolveTaskTarget(taskTarget)
+            end
+            local morphW = (targetPill and targetPill.Size and targetPill.Size.X.Offset > 0) and targetPill.Size.X.Offset or 91
+            local morphH = (targetPill and targetPill.Size and targetPill.Size.Y.Offset > 0) and targetPill.Size.Y.Offset or 30
+            local morphPos = (targetPill and targetPill.Position) or UDim2.new(0.5, 0, 0, PILL_Y)
+            local morphRadius = UDim.new(0, morphH / 2)
+
+            fadeList(contentFadeTargets, 0.11, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, false)
+            tween(card, 0.28, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, {
+                Size = UDim2.fromOffset(morphW, morphH),
+                Position = morphPos,
+            })
+            tween(cardCorner, 0.28, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, {
+                CornerRadius = morphRadius,
+            })
+            tween(sheenCorner, 0.28, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, {
+                CornerRadius = morphRadius,
+            })
+
+            task.wait(0.24)
+            if self.Destroyed then return end
+
+            if targetGui and targetGui.Parent then
+                if targetDot then targetDot.BackgroundTransparency = 1 end
+                if targetLabel then targetLabel.TextTransparency = 1 end
+                targetGui.Enabled = true
+                if targetDot then
+                    tween(targetDot, 0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { BackgroundTransparency = 0 })
+                end
+                if targetLabel then
+                    tween(targetLabel, 0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, { TextTransparency = 0 })
+                end
+            end
+
+            fadeList(shellFadeTargets, 0.13, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, false)
+            task.wait(0.14)
+            if targetDot and targetDot.Parent then targetDot.BackgroundTransparency = 0 end
+            if targetLabel and targetLabel.Parent then targetLabel.TextTransparency = 0 end
             self:Destroy()
         end)
         return true
@@ -738,16 +913,22 @@ function DomiLoader.Create(options)
         if warn then warn("[DomiLoader] " .. rawMessage) end
         local clean = t(rawMessage):gsub("[\r\n]+", " ")
         statusLabel.Parent = card
-        statusLabel.Position = UDim2.fromOffset(20, 46)
-        statusLabel.Size = UDim2.new(1, -40, 0, 56)
+        statusLabel.Position = UDim2.fromOffset(58, 30)
+        statusLabel.Size = UDim2.new(1, -78, 0, 52)
         statusLabel.TextWrapped = true
         statusLabel.TextYAlignment = Enum.TextYAlignment.Top
         statusLabel.Text = utf8Truncate(clean, 160)
-        track.Position = UDim2.fromOffset(20, 108)
+        track.Position = UDim2.fromOffset(58, 86)
         dismissButton.Text = t("Dismiss")
         dismissButton.Visible = true
         tween(card, 0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, {
-            Size = UDim2.fromOffset(CARD_W, CARD_ERR_H),
+            Size = UDim2.fromOffset(pillWidth, CARD_ERR_H),
+        })
+        tween(cardCorner, 0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, {
+            CornerRadius = UDim.new(0, 22),
+        })
+        tween(sheenCorner, 0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, {
+            CornerRadius = UDim.new(0, 22),
         })
     end
 
@@ -767,6 +948,27 @@ end
 function DomiLoader.Run(hubUrl, options)
     options = options or {}
     local env = getEnv()
+    if options.Force ~= true then
+        local activeLoader = env.__DOMI_LOADER__
+        if type(activeLoader) == "table" and not activeLoader.Destroyed and not activeLoader.Finished and not activeLoader.Failed then
+            return activeLoader, true
+        end
+        for _, container in ipairs(getGuiContainers()) do
+            local existingGui = container:FindFirstChild(HUB_GUI_NAME)
+            local existingPanel = existingGui and existingGui:FindFirstChild("Panel")
+            if existingPanel then
+                existingGui.Enabled = true
+                if not existingPanel.Visible then
+                    existingPanel.Visible = true
+                    local outline = existingGui:FindFirstChild("PanelOutline")
+                    if outline then outline.Visible = true end
+                    local bubble = existingGui:FindFirstChild("Bubble")
+                    if bubble then bubble.Visible = false end
+                end
+                return nil, true
+            end
+        end
+    end
     local resolvedUrl = env.__DOMI_HUB_URL__ or hubUrl
     local resolvedUiUrl = env.__DOMI_UI_URL__ or options.UiUrl
     local loader = DomiLoader.Create(options)
@@ -826,8 +1028,26 @@ function DomiLoader.Run(hubUrl, options)
 
     local hasUi = type(resolvedUiUrl) == "string" and resolvedUiUrl ~= ""
     local uiCachePath = hasUi and urlCachePath(resolvedUiUrl) or nil
+    local hasCachedFile = hasUi and safeIsFile(uiCachePath) or false
+
+    local uiFetchState, hubFetchState
+    if hasUi then
+        env.__DOMI_UI_LIB__ = nil
+        if not hasCachedFile then
+            loader:SetProgress(12, "Downloading DomiUI...", false)
+            uiFetchState = spawnFetch(resolvedUiUrl)
+            hubFetchState = spawnFetch(resolvedUrl)
+        else
+            loader:SetProgress(28, "Loading DomiUI...", false)
+            hubFetchState = spawnFetch(resolvedUrl)
+        end
+    else
+        loader:SetProgress(15, "Downloading DomiHub...", false)
+        hubFetchState = spawnFetch(resolvedUrl)
+    end
+
     local uiCachedChunk, uiCachedSource
-    if hasUi and safeIsFile(uiCachePath) then
+    if hasCachedFile then
         local cached = safeReadFile(uiCachePath)
         if cached and #cached > 32 then
             local fn = loadstring(cached)
@@ -836,26 +1056,45 @@ function DomiLoader.Run(hubUrl, options)
                 uiCachedSource = cached
             end
         end
-    end
-
-    local uiFetchState
-    if hasUi then
-        env.__DOMI_UI_LIB__ = nil
         if not uiCachedChunk then
             loader:SetProgress(12, "Downloading DomiUI...", false)
             uiFetchState = spawnFetch(resolvedUiUrl)
-        else
-            loader:SetProgress(28, "Loading DomiUI...", false)
         end
-    else
-        loader:SetProgress(15, "Downloading DomiHub...", false)
     end
 
-    local hubFetchState = spawnFetch(resolvedUrl)
-
     if hasUi then
-        local uiChunk = uiCachedChunk
-        if not uiChunk then
+        local function runUiChunk(chunk)
+            local okRun, uiLib = pcall(chunk)
+            if cancelled() then return nil, false end
+            if not okRun then return nil, false, uiLib end
+            if not isValidUiLib(uiLib) then
+                local deadline = os.clock() + 15
+                uiLib = env.__DOMI_UI_LIB__
+                while not cancelled() and not isValidUiLib(uiLib) and os.clock() < deadline do
+                    task.wait(0.05)
+                    uiLib = env.__DOMI_UI_LIB__
+                end
+            end
+            if cancelled() then return nil, false end
+            if not isValidUiLib(uiLib) then
+                return nil, false, "DomiUI did not export a valid module table"
+            end
+            return uiLib, true
+        end
+
+        local uiLib, okUi, uiErr
+        if uiCachedChunk then
+            uiLib, okUi, uiErr = runUiChunk(uiCachedChunk)
+            if cancelled() then return loader, false end
+            if not okUi then
+                uiCachedChunk, uiCachedSource = nil, nil
+                env.__DOMI_UI_LIB__ = nil
+                loader:SetProgress(12, "Downloading DomiUI...", false)
+                uiFetchState = spawnFetch(resolvedUiUrl)
+            end
+        end
+
+        if not okUi then
             while not uiFetchState.Done and not cancelled() do
                 task.wait(0.02)
             end
@@ -864,30 +1103,16 @@ function DomiLoader.Run(hubUrl, options)
                 loader:Fail("DomiUI download failed: " .. tostring(uiFetchState.Source))
                 return loader, false
             end
-            local okCompile
-            uiChunk, okCompile = compileSource(uiFetchState.Source, "DomiUI", 28, "Loading DomiUI...")
+            local uiChunk, okCompile = compileSource(uiFetchState.Source, "DomiUI", 28, "Loading DomiUI...")
             if not okCompile or cancelled() then return loader, false end
-        end
-
-        local okRun, uiLib = pcall(uiChunk)
-        if cancelled() then return loader, false end
-        if not okRun then
-            loader:Fail("DomiUI failed: " .. tostring(uiLib))
-            return loader, false
-        end
-        if not isValidUiLib(uiLib) then
-            local deadline = os.clock() + 15
-            uiLib = env.__DOMI_UI_LIB__
-            while not cancelled() and not isValidUiLib(uiLib) and os.clock() < deadline do
-                task.wait(0.05)
-                uiLib = env.__DOMI_UI_LIB__
+            uiLib, okUi, uiErr = runUiChunk(uiChunk)
+            if cancelled() then return loader, false end
+            if not okUi then
+                loader:Fail("DomiUI failed: " .. tostring(uiErr))
+                return loader, false
             end
         end
-        if cancelled() then return loader, false end
-        if not isValidUiLib(uiLib) then
-            loader:Fail("DomiUI did not export a valid module table")
-            return loader, false
-        end
+
         env.__DOMI_UI_LIB__ = uiLib
 
         if uiFetchState and uiFetchState.Ok then
